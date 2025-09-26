@@ -1,0 +1,8 @@
+services:
+  pocketbase:
+    build: .
+    container_name: pb_client1
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./pb_data:/pb/pb_data
