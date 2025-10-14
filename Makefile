@@ -12,14 +12,8 @@ help:
 	@echo "  make migrate        - Run migrations"
 	@echo "  make reset          - Stop & delete container + data"
 
-build:
-	docker compose build
-
 up:
 	docker compose up -d
-
-up-fresh:
-	docker compose -f docker-compose.yml -f docker-compose.fresh.yml up -d
 
 logs:
 	docker logs -f $(CONTAINER_NAME)

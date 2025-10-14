@@ -1,8 +1,52 @@
 services:
-  pocketbase:
-    build: .
-    container_name: pb_client1
-    ports:
-      - "8090:8090"
+  # PocketBase for client 1
+  client1:
+    image: registry.digitalocean.com/gontek/be:1.0.0
+    container_name: client1
+    expose:
+      - "8090"                 # internal port only
     volumes:
-      - ./pb_data:/pb/pb_data
+      - client1_data:/pb/pb_data
+    networks:
+      - webproxy
+
+  # PocketBase for client 2
+  client2:
+    image: registry.digitalocean.com/gontek/be:1.0.0
+    container_name: client2
+    expose:
+      - "8090"
+    volumes:
+      - client2_data:/pb/pb_data
+    networks:
+      - webproxy
+
+  # Caddy reverse proxy + automatic HTTPS
+  caddy:
+    image: caddy:latest
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - webproxy
+    depends_on:
+      - client1
+      - client2
+
+volumes:
+  client1_data: {}
+  client2_data: {}
+  caddy_data: {}
+  caddy_config: {}
+
+networks:
+  webproxy:
+    driver: bridge

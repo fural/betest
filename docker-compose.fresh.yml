@@ -1,4 +1,0 @@
-services:
-  pocketbase:
-    volumes:
-      - ./empty:/pb/pb_data 
